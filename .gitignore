@@ -1,0 +1,12 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+
+# Node (smoke-test harness lives outside the repo, but just in case)
+node_modules/
+
+# Local build artifacts
+*.zip
+*.crx
+*.pem

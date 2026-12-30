@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tab Memoiser — Archive</title>
+  <link rel="stylesheet" href="archive.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="" width="28" height="28" />
+      <div>
+        <h1>Tab Memoiser</h1>
+        <p class="sub">Your browsing memory</p>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <svg class="search-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>
+      <input id="search" type="search" placeholder="Search titles, URLs, notes, labels…" autocomplete="off" spellcheck="false" />
+      <button id="clearSearch" class="icon-btn ghost" title="Clear search" aria-label="Clear search">&times;</button>
+    </div>
+
+    <div class="top-actions">
+      <div class="view-toggle" role="tablist">
+        <button id="viewTimeline" class="seg active" data-view="timeline">Timeline</button>
+        <button id="viewSites" class="seg" data-view="sites">By site</button>
+      </div>
+      <button id="openLabels" class="btn">Labels</button>
+      <button id="openSettings" class="btn">Data</button>
+    </div>
+  </header>
+
+  <section class="filters" id="filters">
+    <div class="filter-group">
+      <label>From <input type="date" id="dateFrom" /></label>
+      <label>To <input type="date" id="dateTo" /></label>
+    </div>
+    <div class="filter-group">
+      <input type="text" id="domainFilter" placeholder="Filter by domain…" spellcheck="false" />
+      <select id="labelFilter"><option value="">All labels</option></select>
+      <label class="check"><input type="checkbox" id="pinnedOnly" /> Pinned only</label>
+    </div>
+    <button id="clearFilters" class="btn ghost">Reset filters</button>
+    <span id="resultCount" class="result-count"></span>
+  </section>
+
+  <section class="stats" id="stats">
+    <div class="stat-card"><span class="stat-num" id="statSites">0</span><span class="stat-label">sites</span></div>
+    <div class="stat-card"><span class="stat-num" id="statVisits">0</span><span class="stat-label">visits</span></div>
+    <div class="stat-card"><span class="stat-num" id="statToday">0</span><span class="stat-label">today</span></div>
+    <div class="stat-card"><span class="stat-num" id="statTop">—</span><span class="stat-label">top site</span></div>
+    <div class="spark-wrap"><canvas id="spark" width="240" height="46" aria-label="Visits over the last 14 days"></canvas></div>
+  </section>
+
+  <main id="content" class="content">
+    <div id="emptyState" class="empty" hidden>
+      <h2>Nothing remembered yet</h2>
+      <p>Open a few websites and they'll show up here, grouped by day and by site.</p>
+    </div>
+    <div id="timeline"></div>
+    <div id="sites" hidden></div>
+  </main>
+
+  <!-- Per-URL label picker -->
+  <div class="overlay" id="labelOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Labels for this page">
+      <div class="modal-head">
+        <h3>Labels</h3>
+        <button class="icon-btn" data-close="labelOverlay" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-url" id="labelModalUrl"></p>
+      <div class="label-list" id="labelModalList"></div>
+      <div class="label-new">
+        <input type="text" id="newLabelName" placeholder="New label name…" maxlength="40" />
+        <input type="color" id="newLabelColor" value="#6c8cff" title="Label colour" />
+        <button class="btn" id="addLabelFromModal">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Per-URL notes -->
+  <div class="overlay" id="noteOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Notes for this page">
+      <div class="modal-head">
+        <h3>Notes</h3>
+        <button class="icon-btn" data-close="noteOverlay" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-url" id="noteModalUrl"></p>
+      <textarea id="noteText" rows="7" placeholder="Why you visited, what to remember…"></textarea>
+      <div class="modal-foot">
+        <button class="btn ghost" data-close="noteOverlay">Cancel</button>
+        <button class="btn primary" id="saveNote">Save note</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Label manager -->
+  <div class="overlay" id="labelsOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Manage labels">
+      <div class="modal-head">
+        <h3>Manage labels</h3>
+        <button class="icon-btn" data-close="labelsOverlay" aria-label="Close">&times;</button>
+      </div>
+      <div class="label-manage-list" id="labelManageList"></div>
+      <div class="label-new">
+        <input type="text" id="manageNewLabel" placeholder="New label…" maxlength="40" />
+        <input type="color" id="manageNewColor" value="#6c8cff" title="Label colour" />
+        <button class="btn" id="addManagedLabel">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data / settings -->
+  <div class="overlay" id="settingsOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Data and settings">
+      <div class="modal-head">
+        <h3>Data &amp; settings</h3>
+        <button class="icon-btn" data-close="settingsOverlay" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Auto-cleanup</strong>
+          <p class="hint">Automatically delete visits older than this many days. 0 = keep forever.</p>
+        </div>
+        <div class="row-inline">
+          <input type="number" id="retentionDays" min="0" step="1" value="0" />
+          <button class="btn" id="saveRetention">Save</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Auto backup</strong>
+          <p class="hint">Pick a folder (e.g. Documents\\Tab Memoiser). On every browser start the log is merged into a JSON file there — only new or changed entries are added — and a copy lands in Downloads.</p>
+          <p class="backup-status" id="backupInfo"></p>
+        </div>
+        <div class="row-inline">
+          <button class="btn" id="pickBackupDir">Choose folder…</button>
+          <button class="btn ghost" id="exportNowBtn">Back up now</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Export backup</strong>
+          <p class="hint">Download all visits, labels and notes as a JSON file.</p>
+        </div>
+        <button class="btn" id="exportBtn">Export</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Import backup</strong>
+          <p class="hint">Restore from a previously exported file.</p>
+        </div>
+        <div class="row-inline">
+          <select id="importMode">
+            <option value="merge">Merge</option>
+            <option value="replace">Replace</option>
+          </select>
+          <input type="file" id="importFile" accept="application/json,.json" hidden />
+          <button class="btn" id="importBtn">Choose file…</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Exception sites</strong>
+          <p class="hint">Sites listed here are never recorded. A bare domain (e.g. example.com) also covers its subdomains; an entry with a path (e.g. example.com/private) matches that URL prefix.</p>
+          <ul class="exception-list" id="exceptionList"></ul>
+          <form class="row-inline exception-form" id="exceptionForm">
+            <input type="text" id="exceptionInput" placeholder="example.com or https://example.com/private…" spellcheck="false" autocomplete="off" />
+            <button class="btn" type="submit">Add</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="setting-row danger">
+        <div>
+          <strong>Clear all data</strong>
+          <p class="hint">Permanently delete every recorded visit, label and note.</p>
+        </div>
+        <button class="btn danger" id="clearAllBtn">Clear…</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete confirmation -->
+  <div class="overlay" id="confirmOverlay" hidden>
+    <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-head">
+        <h3 id="confirmTitle">Delete?</h3>
+        <button class="icon-btn" id="confirmX" aria-label="Close">&times;</button>
+      </div>
+      <p class="confirm-detail" id="confirmMsg"></p>
+      <div class="modal-foot">
+        <button class="btn ghost" id="confirmCancel">Cancel</button>
+        <button class="btn danger-fill" id="confirmOk">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="core.js"></script>
+  <script src="idb.js"></script>
+  <script src="backup.js"></script>
+  <script src="archive.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div class="p-brand">
+      <img src="icons/icon48.png" alt="" width="20" height="20" />
+      <strong>Tab Memoiser</strong>
+    </div>
+    <button id="openArchive" class="link-btn">Open archive →</button>
+  </header>
+
+  <div class="p-stats">
+    <div><span id="pToday">0</span><label>today</label></div>
+    <div><span id="pSites">0</span><label>sites</label></div>
+    <div><span id="pTotal">0</span><label>total</label></div>
+  </div>
+
+  <div class="p-search">
+    <input id="pSearch" type="search" placeholder="Filter recent…" autocomplete="off" />
+  </div>
+
+  <ul id="pList" class="p-list"></ul>
+  <p id="pEmpty" class="p-empty" hidden>Nothing recorded yet.</p>
+
+  <script src="core.js"></script>
+  <script src="idb.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
