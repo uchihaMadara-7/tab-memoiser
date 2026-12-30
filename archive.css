@@ -4,6 +4,7 @@
   --card: #1b2130;
   --card-2: #202839;
   --border: #2a3346;
+  --border-hover: #3a4661;
   --text: #e8ebf2;
   --muted: #97a0b5;
   --accent: #6c8cff;
@@ -12,6 +13,31 @@
   --ok: #35d07f;
   --radius: 12px;
   --shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  --topbar-bg: rgba(15, 17, 23, 0.92);
+  --overlay-bg: rgba(5, 7, 12, 0.6);
+  --day-head-bg: linear-gradient(var(--bg), rgba(15, 17, 23, 0.9));
+  color-scheme: dark;
+}
+
+/* Light theme — <html data-theme="light"> is set before first paint by theme.js */
+html[data-theme="light"] {
+  --bg: #f5f6fa;
+  --bg-soft: #eceef4;
+  --card: #ffffff;
+  --card-2: #f0f2f7;
+  --border: #d8dce6;
+  --border-hover: #b6bfd2;
+  --text: #1c2333;
+  --muted: #5c6577;
+  --accent: #3b5bdb;
+  --accent-2: #7048e8;
+  --danger: #e03131;
+  --ok: #2f9e44;
+  --shadow: 0 8px 30px rgba(30, 41, 59, 0.14);
+  --topbar-bg: rgba(245, 246, 250, 0.92);
+  --overlay-bg: rgba(30, 41, 59, 0.4);
+  --day-head-bg: linear-gradient(var(--bg), rgba(245, 246, 250, 0.92));
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -32,7 +58,7 @@ input, select, textarea { font: inherit; color: var(--text); }
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; gap: 18px;
   padding: 12px 20px;
-  background: rgba(15, 17, 23, 0.92);
+  background: var(--topbar-bg);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
 }
@@ -69,6 +95,7 @@ input, select, textarea { font: inherit; color: var(--text); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.ghost { background: none; }
 .btn.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+.theme-btn { min-width: 42px; text-align: center; font-size: 15px; line-height: 1.2; padding: 7px 10px; }
 
 .icon-btn {
   background: none; border: none; color: var(--muted);
@@ -86,7 +113,7 @@ input, select, textarea { font: inherit; color: var(--text); }
 .filter-group label { color: var(--muted); display: flex; align-items: center; gap: 6px; }
 .filters input[type="date"], .filters input[type="text"], .filters select {
   background: var(--card); border: 1px solid var(--border); border-radius: 8px;
-  padding: 6px 10px; outline: none; color-scheme: dark;
+  padding: 6px 10px; outline: none;
 }
 .filters input[type="text"] { min-width: 180px; }
 .check { display: flex; align-items: center; gap: 6px; color: var(--muted); }
@@ -112,7 +139,7 @@ input, select, textarea { font: inherit; color: var(--text); }
 .day-head {
   display: flex; align-items: baseline; gap: 10px;
   position: sticky; top: 62px; z-index: 5;
-  background: linear-gradient(var(--bg), rgba(15,17,23,0.9));
+  background: var(--day-head-bg);
   padding: 8px 2px;
 }
 .day-head h2 { font-size: 14px; margin: 0; }
@@ -123,7 +150,7 @@ input, select, textarea { font: inherit; color: var(--text); }
   background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 10px 14px; margin-top: 8px;
 }
-.row:hover { border-color: #3a4661; }
+.row:hover { border-color: var(--border-hover); }
 .fav {
   width: 32px; height: 32px; border-radius: 8px; flex: none;
   display: flex; align-items: center; justify-content: center;
@@ -159,7 +186,7 @@ input, select, textarea { font: inherit; color: var(--text); }
   background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 12px 16px; color: var(--text); text-align: left;
 }
-.site-head:hover { border-color: #3a4661; }
+.site-head:hover { border-color: var(--border-hover); }
 .site-head .caret { transition: transform 0.15s; color: var(--muted); }
 .site-group.open .caret { transform: rotate(90deg); }
 .site-name { font-weight: 700; }
@@ -174,7 +201,7 @@ input, select, textarea { font: inherit; color: var(--text); }
 /* ---------- modals ---------- */
 .overlay {
   position: fixed; inset: 0; z-index: 50;
-  background: rgba(5, 7, 12, 0.6);
+  background: var(--overlay-bg);
   display: flex; align-items: flex-start; justify-content: center;
   padding: 8vh 16px 16px;
 }

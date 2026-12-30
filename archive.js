@@ -159,14 +159,23 @@
     var n = points.length;
     var bw = w / n;
 
+    // bars + line use the theme's accent color so they adapt to dark/light
+    var accent = '#6c8cff';
+    try {
+      var accentVar = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+      if (accentVar) { accent = accentVar; }
+    } catch (e) { /* keep default */ }
+
     // bars
-    ctx.fillStyle = 'rgba(108,140,255,0.28)';
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = accent;
     points.forEach(function (p, i) {
       var bh = Math.round((p.count / max) * (h - 6));
       ctx.fillRect(i * bw + 1, h - bh, bw - 2, bh);
     });
+    ctx.globalAlpha = 1;
     // line
-    ctx.strokeStyle = '#6c8cff';
+    ctx.strokeStyle = accent;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     points.forEach(function (p, i) {
@@ -726,7 +735,39 @@
     if (!document.hidden) { refreshIfChanged(); }
   });
 
+  /* ---------- theme (dark/light) ---------- */
+  function currentTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  }
+
+  function syncThemeButton() {
+    var btn = $('#themeToggle');
+    if (!btn) { return; }
+    var light = currentTheme() === 'light';
+    btn.textContent = light ? '🌙' : '☀️';
+    var label = light ? 'Switch to dark mode' : 'Switch to light mode';
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+  }
+
+  $('#themeToggle').addEventListener('click', function () {
+    var next = currentTheme() === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('tmTheme', next); } catch (e) { /* storage unavailable */ }
+    chrome.storage.local.set({ tmTheme: next });
+    syncThemeButton();
+    // redraw the sparkline so its colors follow the new accent
+    drawSpark(C.visitsPerDay(filteredVisits(), 14));
+  });
+
+  // Keep the icon in sync when the theme changes in another tab/window
+  // (theme.js applies the attribute; we just refresh the button after).
+  chrome.storage.onChanged.addListener(function (changes, area) {
+    if (area === 'local' && changes.tmTheme) { setTimeout(syncThemeButton, 0); }
+  });
+
   /* ---------- boot ---------- */
+  syncThemeButton();
   bindBackupButtons();
   bindExceptionForm();
   loadData().then(function () {

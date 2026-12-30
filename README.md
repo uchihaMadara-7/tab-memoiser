@@ -25,6 +25,11 @@ No cloud. No analytics. No tracking. Your data never leaves your computer unless
 - Delete a single visit, every visit of a URL, or a whole site group.
 - Every delete asks for confirmation — no accidental data loss.
 
+### 🌙 Dark / light theme
+- The archive page has a **theme toggle** (☀️ / 🌙 button in the top bar).
+- On first visit it follows your system preference (`prefers-color-scheme`); your manual choice is remembered and kept in sync across open archive tabs.
+- Accent colors — including the 14-day sparkline — adapt to the active theme.
+
 ### 💾 Automatic backup (yours, not ours)
 - Pick a folder once (e.g. `Documents\Tab Memoiser`) and the extension exports a merged `tab-memoiser.json` there **on every browser start**.
 - Exports are **incremental**: existing backups are read back and merged by URL (newest visit wins, counts preserved), and the file is only rewritten when something actually changed.
@@ -56,7 +61,7 @@ The extension is not published in a store — you load it unpacked:
 | Where | What |
 |---|---|
 | **Popup** (toolbar icon) | Quick stats, recent visits, jump to the archive |
-| **Archive** (full page) | Search, filter by date, group by site, label/note/pin, delete |
+| **Archive** (full page) | Search, filter by date, group by site, label/note/pin, delete, dark/light toggle |
 | **Archive → Data tab** | Choose backup folder, export now, import/merge, clear all, manage exception sites |
 
 ### Data location
@@ -74,12 +79,13 @@ idb.js          IndexedDB layer: visits/urlMeta/labels/backupState stores, recor
 backup.js       Backup orchestration: folder handle, permission checks, incremental merge, Downloads copy
 popup.*         Toolbar popup UI
 archive.*       Full archive page UI (search, labels, notes, pins, Data tab)
+theme.js        Early dark/light theme application for the archive (avoids a flash of the wrong theme)
 icons/          16/48/128 px icons
 ```
 
 ### Testing
-- **Unit tests** (`core.js` logic): run `node test_core.js` from the repo root if you have the test harness, or see the smoke-test notes below.
-- **Smoke test**: a Puppeteer-driven suite launches real Brave with the extension loaded against a local fixture server and asserts end-to-end behaviour (recording, dedupe, counts, exceptions, backup export). 28 checks, zero console errors required.
+- **Unit tests** (`core.js` logic): run `node test/core.test.js` from the repo root — 40 checks, no dependencies.
+- **Smoke test**: a Puppeteer-driven suite launches real Brave with the extension loaded against a local fixture server and asserts end-to-end behaviour (recording, dedupe, counts, exceptions, backup export, theme toggle). 35 checks, zero console errors required.
 
 ## FAQ
 

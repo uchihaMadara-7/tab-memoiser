@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Tab Memoiser",
   "short_name": "TabMemoiser",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Remembers every tab you open like a personal history: grouped by site and date, fully searchable, and organised with your own labels, groups and notes.",
   "permissions": ["tabs", "storage", "unlimitedStorage", "downloads"],
   "background": {
